@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Скан-Кейс" />
+  <meta name="theme-color" content="#183B63" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <title>Скан-Кейс — Документи та завдання</title>
+  <style>
+    :root {
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --surface-2: #F8FAFC;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --primary: #183B63;
+      --primary-2: #2563EB;
+      --accent: #D97706;
+      --danger: #DC2626;
+      --ok: #059669;
+      --chip-bg: #EEF2FF;
+      --chip-text: #1E3A8A;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --warn-bg: #FEF3C7;
+      --warn-border: #F59E0B;
+      --warn-text: #78350F;
+      --radius: 16px;
+    }
+    [data-theme="dark"] {
+      --bg: #0B1220;
+      --surface: #131C31;
+      --surface-2: #1A2540;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --border: #263354;
+      --primary: #2B5B94;
+      --primary-2: #3B82F6;
+      --accent: #F59E0B;
+      --danger: #EF4444;
+      --ok: #10B981;
+      --chip-bg: #1E2E52;
+      --chip-text: #BFDBFE;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+      --warn-bg: #2E220D;
+      --warn-border: #D97706;
+      --warn-text: #FDE68A;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: linear-gradient(135deg, #183B63 0%, #0F2744 100%);
+      color: #fff;
+      padding: calc(12px + env(safe-area-inset-top)) 14px 12px;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+    header .h-title {
+      flex: 1; min-width: 0;
+    }
+    header h1 {
+      margin: 0; font-size: 17px; font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    header .h-sub {
+      font-size: 12px; opacity: 0.82;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .icon-btn {
+      background: rgba(255,255,255,0.14);
+      color: #fff; border: none; border-radius: 11px;
+      min-width: 38px; height: 38px; padding: 0 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 16px; cursor: pointer; font-weight: 600;
+    }
+    .icon-btn:active { transform: scale(0.95); background: rgba(255,255,255,0.24); }
+    main { padding: 14px; flex: 1; }
+    .warn-banner {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      display: flex; gap: 8px; align-items: flex-start;
+    }
+    .stats-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 13px; padding: 10px; text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .stat-val { font-size: 18px; font-weight: 800; color: var(--primary-2); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 10px 2px 8px;
+    }
+    .section-head h2 { margin: 0; font-size: 14px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .folder-list { display: flex; flex-direction: column; gap: 10px; }
+    .folder-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px;
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: var(--shadow); cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .folder-card:active { transform: scale(0.985); }
+    .f-ico {
+      width: 48px; height: 48px; border-radius: 13px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; flex-shrink: 0;
+      background: var(--chip-bg);
+    }
+    .f-body { flex: 1; min-width: 0; }
+    .f-name { font-size: 16px; font-weight: 700; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .f-meta { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 10px; }
+    .f-badge {
+      display: inline-block; font-size: 11px; font-weight: 600;
+      padding: 2px 8px; border-radius: 999px;
+      background: rgba(5, 150, 105, 0.12); color: var(--ok);
+      margin-top: 5px;
+    }
+    .f-badge.pending { background: rgba(217, 119, 6, 0.14); color: var(--accent); }
+    .f-arrow { color: var(--muted); font-size: 20px; }
+    .btn {
+      border: none; border-radius: 13px; font-weight: 700;
+      font-size: 15px; padding: 13px 16px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+      font-family: inherit;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary-2); color: #fff; }
+    .btn-navy { background: var(--primary); color: #fff; }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-ghost {
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(220,38,38,0.1); color: var(--danger);
+      border: 1px solid rgba(220,38,38,0.28);
+    }
+    .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 10px; }
+    .btn-block { width: 100%; }
+    .capture-grid {
+      display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px;
+      margin-bottom: 14px;
+    }
+    .capture-btn {
+      min-height: 62px; font-size: 15px; border-radius: 15px;
+      box-shadow: var(--shadow); flex-direction: column; gap: 2px; padding: 10px;
+    }
+    .capture-btn span.sub { font-size: 11px; font-weight: 500; opacity: 0.86; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 13px;
+      box-shadow: var(--shadow); margin-bottom: 12px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 14.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+    .file-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    }
+    @media (min-width: 520px) {
+      .file-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .file-tile {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .file-thumb {
+      position: relative; width: 100%; aspect-ratio: 4 / 3;
+      background: #1E293B; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; overflow: hidden;
+    }
+    .file-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .file-thumb .doc-icon { color: #E2E8F0; font-size: 32px; text-align: center; }
+    .file-thumb .doc-ext { font-size: 11px; font-weight: 700; color: #93C5FD; margin-top: 2px; }
+    .file-num {
+      position: absolute; top: 6px; left: 6px;
+      background: rgba(15, 23, 42, 0.78); color: #fff;
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 7px;
+    }
+    .file-info { padding: 7px 8px; font-size: 11.5px; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .file-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-meta { color: var(--muted); font-size: 10.5px; font-family: ui-monospace, SFMono-Regular, monospace; }
+    .file-note { color: var(--primary-2); font-size: 11px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-actions { display: flex; gap: 4px; margin-top: auto; padding-top: 4px; }
+    .file-actions button {
+      flex: 1; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); border-radius: 7px; padding: 5px; font-size: 12px; cursor: pointer;
+    }
+    .file-actions button.del { color: var(--danger); }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); border-radius: 999px;
+      padding: 7px 11px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+      user-select: none;
+    }
+    .chip.active {
+      background: var(--primary-2); border-color: var(--primary-2); color: #fff;
+    }
+    textarea, input[type="text"], select {
+      width: 100%; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text);
+      border-radius: 12px; padding: 11px 12px;
+      font-size: 16px; /* 16px prevents iOS Safari auto-zoom */
+      font-family: inherit;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    textarea:focus, input[type="text"]:focus, select:focus {
+      outline: none; border-color: var(--primary-2);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+    .field-lbl { font-size: 12.5px; color: var(--muted); font-weight: 600; margin: 10px 0 4px; display: block; }
+    .sticky-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+    }
+    .sticky-inner { max-width: 652px; margin: 0 auto; display: flex; gap: 8px; }
+    .empty {
+      text-align: center; padding: 26px 12px; color: var(--muted); font-size: 13.5px;
+    }
+    .empty .e-ico { font-size: 36px; margin-bottom: 6px; }
+    .hidden { display: none !important; }
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(15, 23, 42, 0.62);
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 12px;
+    }
+    @media (min-width: 600px) { .modal-backdrop { align-items: center; } }
+    .modal {
+      background: var(--surface); color: var(--text);
+      border-radius: 18px; width: 100%; max-width: 520px;
+      max-height: 90vh; overflow-y: auto;
+      padding: 16px; box-shadow: 0 12px 38px rgba(0,0,0,0.4);
+    }
+    .modal h3 { margin: 0 0 10px; font-size: 17px; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .modal-actions .btn { flex: 1; }
+    .preview-img { width: 100%; max-height: 55vh; object-fit: contain; border-radius: 10px; background: #000; }
+    .hash-box {
+      font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px; word-break: break-all; margin-top: 6px;
+    }
+    .prompt-pre {
+      white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 11.5px; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; max-height: 36vh; overflow-y: auto;
+    }
+    .toast {
+      position: fixed; top: calc(68px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+      background: #0F172A; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; z-index: 80;
+      box-shadow: 0 6px 22px rgba(0,0,0,0.28); max-width: 92vw; text-align: center;
+    }
+    .row-flex { display: flex; gap: 8px; flex-wrap: wrap; }
+    .step-li { margin-bottom: 8px; font-size: 13.5px; }
+    .emoji-pick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .emoji-opt {
+      width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); font-size: 20px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .emoji-opt.active { border-color: var(--primary-2); background: var(--chip-bg); }
+    .progress { font-size: 12.5px; color: var(--primary-2); font-weight: 600; margin-top: 6px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button id="btnBack" class="icon-btn hidden" aria-label="Назад">←</button>
+    <div class="h-title">
+      <h1 id="hdrTitle">📁 Скан-Кейс</h1>
+      <div id="hdrSub" class="h-sub">Документи, речі та завдання для аналізу</div>
+    </div>
+    <button id="btnHelp" class="icon-btn" title="Як встановити на iPhone">❓</button>
+    <button id="btnTheme" class="icon-btn" title="Змінити тему">🌙</button>
+  </header>
+
+  <main>
+    <!-- HOME VIEW: Folders -->
+    <section id="viewHome">
+      <div class="warn-banner">
+        <span>🛡️</span>
+        <span><strong>Локальне зберігання на iPhone:</strong> не завантажуйте документи з грифом ДСК, таємницею слідства або незнеособленими ПДн у зовнішні хмари чи чат.</span>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-card"><div id="stFolders" class="stat-val">0</div><div class="stat-lbl">Папок</div></div>
+        <div class="stat-card"><div id="stFiles" class="stat-val">0</div><div class="stat-lbl">Файлів</div></div>
+        <div class="stat-card"><div id="stSize" class="stat-val">0 МБ</div><div class="stat-lbl">У пам’яті</div></div>
+      </div>
+
+      <div class="section-head">
+        <h2>Ваші папки / кейси</h2>
+        <button id="btnNewFolderTop" class="btn btn-primary btn-sm">＋ Нова папка</button>
+      </div>
+
+      <div id="folderList" class="folder-list"></div>
+    </section>
+
+    <!-- FOLDER VIEW -->
+    <section id="viewFolder" class="hidden">
+      <div class="capture-grid">
+        <button id="btnCamera" class="btn btn-primary capture-btn">
+          <span>📷 Сфотографувати</span>
+          <span class="sub">Камера (повна якість)</span>
+        </button>
+        <button id="btnGallery" class="btn btn-navy capture-btn">
+          <span>🗂 Галерея / PDF</span>
+          <span class="sub">Фото, скани, XLSX</span>
+        </button>
+      </div>
+      <input id="inputCamera" type="file" accept="image/*" capture="environment" multiple class="hidden" />
+      <input id="inputGallery" type="file" accept="image/*,application/pdf,.docx,.xlsx,.xls,.csv,.txt" multiple class="hidden" />
+      <div id="uploadProgress" class="progress hidden"></div>
+
+      <div class="card">
+        <h3>
+          <span>Файли в папці (<span id="fCount">0</span>)</span>
+          <button id="btnShowHashes" class="btn btn-ghost btn-sm">SHA-256</button>
+        </h3>
+        <div id="fileGrid" class="file-grid"></div>
+        <div id="emptyFiles" class="empty hidden">
+          <div class="e-ico">📄</div>
+          Поки що немає фото або документів.<br/>Натисніть <strong>«Сфотографувати»</strong> вище.
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span>📝 Завдання для аналізу</span></h3>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">Оберіть один або кілька шаблонів та/або надиктуйте текст голосом (мікрофон на клавіатурі iPhone):</div>
+        <div id="taskChips" class="chips"></div>
+        <label class="field-lbl" for="taskText">Опис завдання (що дослідити, узагальнити, перевірити):</label>
+        <textarea id="taskText" placeholder="Наприклад: Розпізнай текст усіх сторінок, звір арифметику (кількість × ціна, ПДВ), витягни реквізити й склади довідку з ризиками..."></textarea>
+        <label class="field-lbl" for="caseNote">Умовний код / примітка (без ПІБ та № проваджень):</label>
+        <input id="caseNote" type="text" placeholder="Наприклад: ТОВ_А / Дог_01 / СЛІД-001" />
+        <div style="font-size:11.5px; color:var(--ok); margin-top:6px;" id="saveState">✓ Зберігається автоматично</div>
+      </div>
+
+      <div class="card">
+        <h3><span>⚙️ Керування папкою</span></h3>
+        <div class="row-flex">
+          <button id="btnRenameFolder" class="btn btn-ghost btn-sm">✏️ Перейменувати</button>
+          <button id="btnClearFiles" class="btn btn-danger btn-sm">🧹 Очистити файли</button>
+          <button id="btnDeleteFolder" class="btn btn-danger btn-sm">🗑 Видалити папку</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Action Bar -->
+  <div id="stickyHome" class="sticky-bar">
+    <div class="sticky-inner">
+      <button id="btnNewFolderBar" class="btn btn-primary btn-block">＋ Створити нову папку / кейс</button>
+    </div>
+  </div>
+  <div id="stickyFolder" class="sticky-bar hidden">
+    <div class="sticky-inner">
+      <button id="btnCopyOnly" class="btn btn-ghost" style="flex:0 0 112px;">📋 Текст</button>
+      <button id="btnExportZip" class="btn btn-ok" style="flex:1;">📦 ZIP + завдання для чату</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Container -->
+<div id="modalBackdrop" class="modal-backdrop hidden">
+  <div id="modalBox" class="modal"></div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------------- Config ----------------
+  const DB_NAME = 'ScanCaseDB_v1';
+  const DB_VER = 1;
+  const DEFAULT_FOLDERS = [
+    { name: 'Документація', icon: '📄', note: 'Договори, листи, накази, протоколи' },
+    { name: 'ПКД / Кошториси', icon: '📐', note: 'Локальні кошториси, ЗКР, КБ-2в, акти' },
+    { name: 'Накладні / Акти', icon: '🧾', note: 'ТТН, видаткові, чеки, рахунки' },
+    { name: 'Огляд речей', icon: '🔍', note: 'Маркування, шильдики, серійні номери, стан' }
+  ];
+  const TASK_TEMPLATES = [
+    'OCR + арифметична звірка',
+    'Дослідити ризики / порушення',
+    'Узагальнити в довідку (Word/Excel)',
+    'Систематизувати за СЛІД-XXX',
+    'Перевірити за ДБН / ПКД',
+    'Описати річ / маркування',
+    'Порівняти документи між собою',
+    'Витягти реквізити й дати'
+  ];
+  const EMOJIS = ['📁', '📄', '📐', '🧾', '🔍', '🏦', '🏗', '🌲', '🏥', '🚗', '📦', '⚖️'];
+
+  // ---------------- State ----------------
+  let db = null;
+  let folders = [];
+  let currentFolderId = null;
+  let currentFiles = [];
+  let thumbUrls = [];
+  let saveTimer = null;
+
+  // ---------------- Helpers ----------------
+  const $ = (id) => document.getElementById(id);
+  const uid = () => 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+
+  function showToast(msg, ms = 2600) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    clearTimeout(showToast._tm);
+    showToast._tm = setTimeout(() => t.classList.add('hidden'), ms);
+  }
+
+  function fmtBytes(b) {
+    if (!b) return '0 КБ';
+    if (b < 1024 * 1024) return (b / 1024).toFixed(0) + ' КБ';
+    return (b / (1024 * 1024)).toFixed(2).replace('.', ',') + ' МБ';
+  }
+
+  function fmtDate(ts) {
+    const d = new Date(ts);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function safeSlug(str) {
+    return (str || 'case')
+      .replace(/[\\/:*?"<>|]+/g, '_')
+      .replace(/\s+/g, '_')
+      .replace(/_+/g, '_')
+      .replace(/^_|_$/g, '')
+      .slice(0, 60) || 'case';
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, (m) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[m]);
+  }
+
+  // ---------------- Pure-JS SHA-256 fallback (for non-HTTPS/file://) ----------------
+  function sha256Fallback(uint8) {
+    const K = new Uint32Array([
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ]);
+    let H0=0x6a09e667,H1=0xbb67ae85,H2=0x3c6ef372,H3=0xa54ff53a,H4=0x510e527f,H5=0x9b05688c,H6=0x1f83d9ab,H7=0x5be0cd19;
+    const l = uint8.length;
+    const padLen = ((l + 9 + 63) & ~63);
+    const buf = new Uint8Array(padLen);
+    buf.set(uint8);
+    buf[l] = 0x80;
+    const bitLenHi = Math.floor((l * 8) / 0x100000000);
+    const bitLenLo = (l * 8) >>> 0;
+    const dv = new DataView(buf.buffer);
+    dv.setUint32(padLen - 8, bitLenHi, false);
+    dv.setUint32(padLen - 4, bitLenLo, false);
+    const W = new Uint32Array(64);
+    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let i = 0; i < padLen; i += 64) {
+      for (let t = 0; t < 16; t++) W[t] = dv.getUint32(i + t * 4, false);
+      for (let t = 16; t < 64; t++) {
+        const s0 = rotr(W[t-15], 7) ^ rotr(W[t-15], 18) ^ (W[t-15] >>> 3);
+        const s1 = rotr(W[t-2], 17) ^ rotr(W[t-2], 19) ^ (W[t-2] >>> 10);
+        W[t] = (W[t-16] + s0 + W[t-7] + s1) >>> 0;
+      }
+      let a=H0,b=H1,c=H2,d=H3,e=H4,f=H5,g=H6,h=H7;
+      for (let t = 0; t < 64; t++) {
+        const S1 = rotr(e,6)^rotr(e,11)^rotr(e,25);
+        const ch = (e & f) ^ ((~e) & g);
+        const T1 = (h + S1 + ch + K[t] + W[t]) >>> 0;
+        const S0 = rotr(a,2)^rotr(a,13)^rotr(a,22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const T2 = (S0 + maj) >>> 0;
+        h=g; g=f; f=e; e=(d+T1)>>>0; d=c; c=b; b=a; a=(T1+T2)>>>0;
+      }
+      H0=(H0+a)>>>0; H1=(H1+b)>>>0; H2=(H2+c)>>>0; H3=(H3+d)>>>0;
+      H4=(H4+e)>>>0; H5=(H5+f)>>>0; H6=(H6+g)>>>0; H7=(H7+h)>>>0;
+    }
+    return [H0,H1,H2,H3,H4,H5,H6,H7].map(x => x.toString(16).padStart(8,'0')).join('');
+  }
+
+  async function computeSha256(arrayBuffer) {
+    try {
+      if (window.crypto && crypto.subtle) {
+        const digest = await crypto.subtle.digest('SHA-256', arrayBuffer);
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2,'0')).join('');
+      }
+    } catch (_) {}
+    return sha256Fallback(new Uint8Array(arrayBuffer));
+  }
+
+  // ---------------- Pure-JS UTF-8 ZIP Builder (STORE, no photo recompression) ----------------
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(bytes) {
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  function buildZip(entries) {
+    // entries: [{ name: string, data: Uint8Array }]
+    const enc = new TextEncoder();
+    const parts = [];
+    const central = [];
+    let offset = 0;
+    const now = new Date();
+    const dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
+    const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+
+    for (const ent of entries) {
+      const nameBytes = enc.encode(ent.name);
+      const data = ent.data;
+      const crc = crc32(data);
+      const lh = new Uint8Array(30 + nameBytes.length);
+      const ldv = new DataView(lh.buffer);
+      ldv.setUint32(0, 0x04034b50, true);
+      ldv.setUint16(4, 20, true);
+      ldv.setUint16(6, 0x0800, true); // UTF-8
+      ldv.setUint16(8, 0, true);      // STORE (lossless original quality)
+      ldv.setUint16(10, dosTime, true);
+      ldv.setUint16(12, dosDate, true);
+      ldv.setUint32(14, crc, true);
+      ldv.setUint32(18, data.length, true);
+      ldv.setUint32(22, data.length, true);
+      ldv.setUint16(26, nameBytes.length, true);
+      ldv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+      parts.push(lh, data);
+
+      const ch = new Uint8Array(46 + nameBytes.length);
+      const cdv = new DataView(ch.buffer);
+      cdv.setUint32(0, 0x02014b50, true);
+      cdv.setUint16(4, 20, true);
+      cdv.setUint16(6, 20, true);
+      cdv.setUint16(8, 0x0800, true);
+      cdv.setUint16(10, 0, true);
+      cdv.setUint16(12, dosTime, true);
+      cdv.setUint16(14, dosDate, true);
+      cdv.setUint32(16, crc, true);
+      cdv.setUint32(20, data.length, true);
+      cdv.setUint32(24, data.length, true);
+      cdv.setUint16(28, nameBytes.length, true);
+      cdv.setUint16(30, 0, true);
+      cdv.setUint16(32, 0, true);
+      cdv.setUint16(34, 0, true);
+      cdv.setUint16(36, 0, true);
+      cdv.setUint32(38, 0, true);
+      cdv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+      central.push(ch);
+
+      offset += lh.length + data.length;
+    }
+
+    const cdOffset = offset;
+    let cdSize = 0;
+    for (const c of central) { parts.push(c); cdSize += c.length; }
+
+    const eocd = new Uint8Array(22);
+    const edv = new DataView(eocd.buffer);
+    edv.setUint32(0, 0x06054b50, true);
+    edv.setUint16(4, 0, true);
+    edv.setUint16(6, 0, true);
+    edv.setUint16(8, entries.length, true);
+    edv.setUint16(10, entries.length, true);
+    edv.setUint32(12, cdSize, true);
+    edv.setUint32(16, cdOffset, true);
+    edv.setUint16(20, 0, true);
+    parts.push(eocd);
+
+    return new Blob(parts, { type: 'application/zip' });
+  }
+
+  // ---------------- IndexedDB ----------------
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VER);
+      req.onupgradeneeded = (e) => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains('folders')) {
+          d.createObjectStore('folders', { keyPath: 'id' });
+        }
+        if (!d.objectStoreNames.contains('files')) {
+          const fs = d.createObjectStore('files', { keyPath: 'id' });
+          fs.createIndex('folderId', 'folderId', { unique: false });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  function idbGetAll(store) {
+    return new Promise((res, rej) => {
+      const tx = db.transaction(store, 'readonly');
+      const r = tx.objectStore(store).getAll();
+      r.onsuccess = () => res(r.result || []);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  function idbPut(store, obj) {
+    return new Promise((res, rej) => {
+      const tx = db.transaction(store, 'readwrite');
+      tx.objectStore(store).put(obj);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+  }
+  function idbDel(store, key) {
+    return new Promise((res, rej) => {
+      const tx = db.transaction(store, 'readwrite');
+      tx.objectStore(store).delete(key);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+  }
+  function idbGetFilesByFolder(folderId) {
+    return new Promise((res, rej) => {
+      const tx = db.transaction('files', 'readonly');
+      const idx = tx.objectStore('files').index('folderId');
+      const r = idx.getAll(folderId);
+      r.onsuccess = () => res((r.result || []).sort((a, b) => a.createdAt - b.createdAt));
+      r.onerror = () => rej(r.error);
+    });
+  }
+
+  // ---------------- Theme ----------------
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    $('btnTheme').textContent = theme === 'dark' ? '☀️' : '🌙';
+    try { localStorage.setItem('scan_case_theme', theme); } catch (_) {}
+  }
+
+  // ---------------- Render Home ----------------
+  async function renderHome() {
+    revokeThumbs();
+    currentFolderId = null;
+    $('viewHome').classList.remove('hidden');
+    $('viewFolder').classList.add('hidden');
+    $('stickyHome').classList.remove('hidden');
+    $('stickyFolder').classList.add('hidden');
+    $('btnBack').classList.add('hidden');
+    $('hdrTitle').textContent = '📁 Скан-Кейс';
+    $('hdrSub').textContent = 'Документи, речі та завдання для аналізу';
+
+    folders = (await idbGetAll('folders')).sort((a, b) => b.updatedAt - a.updatedAt);
+    const allFiles = await idbGetAll('files');
+
+    const countMap = {};
+    const sizeMap = {};
+    let totalSize = 0;
+    for (const f of allFiles) {
+      countMap[f.folderId] = (countMap[f.folderId] || 0) + 1;
+      sizeMap[f.folderId] = (sizeMap[f.folderId] || 0) + (f.size || 0);
+      totalSize += f.size || 0;
+    }
+    $('stFolders').textContent = folders.length;
+    $('stFiles').textContent = allFiles.length;
+    $('stSize').textContent = fmtBytes(totalSize);
+
+    const list = $('folderList');
+    if (!folders.length) {
+      list.innerHTML = '<div class="empty"><div class="e-ico">📂</div>Створіть першу папку для документів або речей.</div>';
+      return;
+    }
+    list.innerHTML = folders.map((fd) => {
+      const cnt = countMap[fd.id] || 0;
+      const sz = fmtBytes(sizeMap[fd.id] || 0);
+      const hasTask = Boolean((fd.taskText || '').trim() || (fd.taskTags || []).length);
+      return `
+        <div class="folder-card" data-fid="${escapeHtml(fd.id)}">
+          <div class="f-ico">${escapeHtml(fd.icon || '📁')}</div>
+          <div class="f-body">
+            <div class="f-name">${escapeHtml(fd.name)}</div>
+            <div class="f-meta">
+              <span>📎 ${cnt} файл(ів)</span>
+              <span>💾 ${sz}</span>
+              <span>🕒 ${fmtDate(fd.updatedAt)}</span>
+            </div>
+            ${hasTask
+              ? '<span class="f-badge">✓ Завдання задано</span>'
+              : '<span class="f-badge pending">Завдання не вказано</span>'}
+          </div>
+          <div class="f-arrow">›</div>
+        </div>
+      `;
+    }).join('');
+
+    list.querySelectorAll('.folder-card').forEach((el) => {
+      el.addEventListener('click', () => openFolder(el.dataset.fid));
+    });
+  }
+
+  // ---------------- Render Folder ----------------
+  function revokeThumbs() {
+    for (const u of thumbUrls) {
+      try { URL.revokeObjectURL(u); } catch (_) {}
+    }
+    thumbUrls = [];
+  }
+
+  async function openFolder(fid) {
+    const fd = folders.find((x) => x.id === fid);
+    if (!fd) return renderHome();
+    currentFolderId = fid;
+    $('viewHome').classList.add('hidden');
+    $('viewFolder').classList.remove('hidden');
+    $('stickyHome').classList.add('hidden');
+    $('stickyFolder').classList.remove('hidden');
+    $('btnBack').classList.remove('hidden');
+    $('hdrTitle').textContent = `${fd.icon || '📁'} ${fd.name}`;
+    $('hdrSub').textContent = fd.note ? fd.note : 'Папка кейсу';
+
+    $('taskText').value = fd.taskText || '';
+    $('caseNote').value = fd.caseNote || '';
+    renderTaskChips(fd);
+    await renderFiles();
+    window.scrollTo({ top: 0 });
+  }
+
+  function renderTaskChips(fd) {
+    const active = new Set(fd.taskTags || []);
+    $('taskChips').innerHTML = TASK_TEMPLATES.map((t) =>
+      `<button type="button" class="chip ${active.has(t) ? 'active' : ''}" data-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+    ).join('');
+    $('taskChips').querySelectorAll('.chip').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const tag = btn.dataset.tag;
+        const set = new Set(fd.taskTags || []);
+        if (set.has(tag)) set.delete(tag); else set.add(tag);
+        fd.taskTags = Array.from(set);
+        fd.updatedAt = Date.now();
+        btn.classList.toggle('active', set.has(tag));
+        await idbPut('folders', fd);
+        $('saveState').textContent = '✓ Збережено ' + fmtDate(fd.updatedAt).slice(11);
+      });
+    });
+  }
+
+  async function renderFiles() {
+    revokeThumbs();
+    currentFiles = await idbGetFilesByFolder(currentFolderId);
+    $('fCount').textContent = currentFiles.length;
+    const grid = $('fileGrid');
+    const empty = $('emptyFiles');
+    if (!currentFiles.length) {
+      grid.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+    grid.innerHTML = currentFiles.map((f, idx) => {
+      const numStr = String(idx + 1).padStart(3, '0');
+      const isImg = (f.mime || '').startsWith('image/');
+      let thumbHtml = '';
+      if (isImg && f.blob) {
+        const url = URL.createObjectURL(f.blob);
+        thumbUrls.push(url);
+        thumbHtml = `<img src="${url}" alt="${escapeHtml(f.name)}" loading="lazy" />`;
+      } else {
+        const ext = (f.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 6);
+        thumbHtml = `<div class="doc-icon"><div>${ext === 'PDF' ? '📕' : (ext.includes('XLS') || ext === 'CSV' ? '📗' : '📘')}</div><div class="doc-ext">${escapeHtml(ext)}</div></div>`;
+      }
+      return `
+        <div class="file-tile" data-fileid="${escapeHtml(f.id)}">
+          <div class="file-thumb" data-action="preview">
+            ${thumbHtml}
+            <div class="file-num">#${numStr}</div>
+          </div>
+          <div class="file-info">
+            <div class="file-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</div>
+            <div class="file-meta">${fmtBytes(f.size)} · ${(f.sha256 || '').slice(0, 8)}…</div>
+            ${f.note ? `<div class="file-note" title="${escapeHtml(f.note)}">💬 ${escapeHtml(f.note)}</div>` : ''}
+            <div class="file-actions">
+              <button data-action="note" title="Примітка">💬</button>
+              <button data-action="del" class="del" title="Видалити">🗑</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('.file-tile').forEach((tile) => {
+      const fileId = tile.dataset.fileid;
+      const item = currentFiles.find((x) => x.id === fileId);
+      tile.querySelector('[data-action="preview"]').addEventListener('click', () => openFilePreview(item));
+      tile.querySelector('[data-action="note"]').addEventListener('click', () => editFileNote(item));
+      tile.querySelector('[data-action="del"]').addEventListener('click', () => deleteFile(item));
+    });
+  }
+
+  // ---------------- Adding Files ----------------
+  async function handleFilesSelected(fileList) {
+    if (!fileList || !fileList.length || !currentFolderId) return;
+    const prog = $('uploadProgress');
+    prog.classList.remove('hidden');
+    let added = 0;
+    const total = fileList.length;
+    const fd = folders.find((x) => x.id === currentFolderId);
+
+    for (let i = 0; i < total; i++) {
+      const file = fileList[i];
+      prog.textContent = `Обробка файлу ${i + 1} з ${total} (обчислення SHA-256)...`;
+      const ab = await file.arrayBuffer();
+      const sha = await computeSha256(ab);
+      const blob = new Blob([ab], { type: file.type || 'application/octet-stream' });
+      const origName = file.name || `photo_${Date.now()}.jpg`;
+      await idbPut('files', {
+        id: uid(),
+        folderId: currentFolderId,
+        name: origName,
+        mime: file.type || 'application/octet-stream',
+        size: file.size || ab.byteLength,
+        sha256: sha,
+        note: '',
+        createdAt: Date.now() + i,
+        blob
+      });
+      added++;
+    }
+    if (fd) {
+      fd.updatedAt = Date.now();
+      await idbPut('folders', fd);
+    }
+    prog.classList.add('hidden');
+    await renderFiles();
+    showToast(`✓ Додано файлів: ${added} (оригінал + SHA-256)`);
+  }
+
+  // ---------------- Modals ----------------
+  function openModal(html) {
+    $('modalBox').innerHTML = html;
+    $('modalBackdrop').classList.remove('hidden');
+  }
+  function closeModal() {
+    $('modalBackdrop').classList.add('hidden');
+    $('modalBox').innerHTML = '';
+    if (openModal._url) {
+      try { URL.revokeObjectURL(openModal._url); } catch (_) {}
+      openModal._url = null;
+    }
+  }
+  $('modalBackdrop').addEventListener('click', (e) => {
+    if (e.target === $('modalBackdrop')) closeModal();
+  });
+
+  function openFolderModal(existing = null) {
+    let selEmoji = existing ? (existing.icon || '📁') : '📁';
+    openModal(`
+      <h3>${existing ? '✏️ Редагувати папку' : '＋ Нова папка / кейс'}</h3>
+      <label class="field-lbl" for="mFolderName">Назва папки:</label>
+      <input id="mFolderName" type="text" value="${escapeHtml(existing ? existing.name : '')}" placeholder="Наприклад: Кейс_ЧТКЕ_2025 або Накладні" />
+      <label class="field-lbl" for="mFolderNote">Короткий опис (необов’язково):</label>
+      <input id="mFolderNote" type="text" value="${escapeHtml(existing ? (existing.note || '') : '')}" placeholder="Наприклад: Рахунки та акти за січень" />
+      <label class="field-lbl">Іконка:</label>
+      <div class="emoji-pick">
+        ${EMOJIS.map((em) => `<button type="button" class="emoji-opt ${em === selEmoji ? 'active' : ''}" data-em="${em}">${em}</button>`).join('')}
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="mCancel">Скасувати</button>
+        <button class="btn btn-primary" id="mSave">${existing ? 'Зберегти' : 'Створити'}</button>
+      </div>
+    `);
+    $('modalBox').querySelectorAll('.emoji-opt').forEach((b) => {
+      b.addEventListener('click', () => {
+        selEmoji = b.dataset.em;
+        $('modalBox').querySelectorAll('.emoji-opt').forEach((x) => x.classList.toggle('active', x === b));
+      });
+    });
+    $('mCancel').addEventListener('click', closeModal);
+    $('mSave').addEventListener('click', async () => {
+      const name = $('mFolderName').value.trim();
+      if (!name) { showToast('Вкажіть назву папки'); return; }
+      const note = $('mFolderNote').value.trim();
+      if (existing) {
+        existing.name = name;
+        existing.note = note;
+        existing.icon = selEmoji;
+        existing.updatedAt = Date.now();
+        await idbPut('folders', existing);
+        closeModal();
+        await openFolder(existing.id);
+        showToast('✓ Папку оновлено');
+      } else {
+        const nf = {
+          id: uid(), name, note, icon: selEmoji,
+          taskTags: [], taskText: '', caseNote: '',
+          createdAt: Date.now(), updatedAt: Date.now()
+        };
+        await idbPut('folders', nf);
+        folders.unshift(nf);
+        closeModal();
+        await openFolder(nf.id);
+        showToast('✓ Створено папку «' + name + '»');
+      }
+    });
+    setTimeout(() => $('mFolderName').focus(), 80);
+  }
+
+  function openFilePreview(item) {
+    const isImg = (item.mime || '').startsWith('image/');
+    let media = '<div class="empty"><div class="e-ico">📄</div>Файл готовий до архівації в ZIP.</div>';
+    if (isImg && item.blob) {
+      openModal._url = URL.createObjectURL(item.blob);
+      media = `<img class="preview-img" src="${openModal._url}" alt="${escapeHtml(item.name)}" />`;
+    }
+    openModal(`
+      <h3>${escapeHtml(item.name)}</h3>
+      ${media}
+      <div style="font-size:12px; color:var(--muted); margin-top:8px;">
+        Розмір: <strong>${fmtBytes(item.size)}</strong> · Додано: ${fmtDate(item.createdAt)}
+      </div>
+      <div class="hash-box">SHA-256: ${escapeHtml(item.sha256)}</div>
+      <label class="field-lbl" for="mFileNote">Примітка до цього кадру/документа:</label>
+      <input id="mFileNote" type="text" value="${escapeHtml(item.note || '')}" placeholder="Наприклад: стор. 2, підпис та печатка" />
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="mCancel">Закрити</button>
+        <button class="btn btn-primary" id="mSaveNote">Зберегти примітку</button>
+      </div>
+    `);
+    $('mCancel').addEventListener('click', closeModal);
+    $('mSaveNote').addEventListener('click', async () => {
+      item.note = $('mFileNote').value.trim();
+      await idbPut('files', item);
+      closeModal();
+      await renderFiles();
+      showToast('✓ Примітку збережено');
+    });
+  }
+
+  function editFileNote(item) {
+    openModal(`
+      <h3>💬 Примітка до файлу</h3>
+      <div style="font-size:12.5px; color:var(--muted); margin-bottom:6px;">${escapeHtml(item.name)}</div>
+      <input id="mFileNote" type="text" value="${escapeHtml(item.note || '')}" placeholder="Наприклад: зворотна сторона, серійний номер" />
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="mCancel">Скасувати</button>
+        <button class="btn btn-primary" id="mSaveNote">Зберегти</button>
+      </div>
+    `);
+    $('mCancel').addEventListener('click', closeModal);
+    $('mSaveNote').addEventListener('click', async () => {
+      item.note = $('mFileNote').value.trim();
+      await idbPut('files', item);
+      closeModal();
+      await renderFiles();
+      showToast('✓ Примітку збережено');
+    });
+    setTimeout(() => $('mFileNote').focus(), 80);
+  }
+
+  async function deleteFile(item) {
+    if (!confirm(`Видалити файл «${item.name}» із папки?`)) return;
+    await idbDel('files', item.id);
+    await renderFiles();
+    showToast('Файл видалено');
+  }
+
+  // ---------------- Build Structured Prompt & Package ----------------
+  function orderedFileName(f, idx) {
+    const num = String(idx + 1).padStart(3, '0');
+    const clean = safeSlug(f.name.replace(/\.[^.]+$/, ''));
+    const extMatch = (f.name || '').match(/(\.[A-Za-z0-9]{1,6})$/);
+    const ext = extMatch ? extMatch[1].toLowerCase() : ((f.mime || '').includes('jpeg') ? '.jpg' : ((f.mime || '').includes('png') ? '.png' : ''));
+    return `${num}_${clean}${ext}`;
+  }
+
+  function buildPromptText(fd, files) {
+    const lines = [];
+    lines.push(`Папка / кейс: ${fd.name}`);
+    if (fd.caseNote) lines.push(`Умовний код: ${fd.caseNote}`);
+    lines.push(`Дата підготовки: ${fmtDate(Date.now())}`);
+    if (fd.taskTags && fd.taskTags.length) {
+      lines.push(`Тип завдання: ${fd.taskTags.join('; ')}`);
+    }
+    lines.push('');
+    lines.push('ЗАВДАННЯ:');
+    lines.push((fd.taskText || '').trim() || 'Проаналізуй додані матеріали, розпізнай текст (OCR), виконай арифметичну звірку та сформуй структурований підсумок.');
+    lines.push('');
+    lines.push(`ПЕРЕЛІК ФАЙЛІВ (${files.length} шт., оригінали у ZIP):`);
+    files.forEach((f, idx) => {
+      const fn = orderedFileName(f, idx);
+      lines.push(`${idx + 1}. ${fn} (${fmtBytes(f.size)}, SHA-256: ${f.sha256.slice(0, 16)}…)${f.note ? ' — ' + f.note : ''}`);
+    });
+    return lines.join('\n');
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (_) { return false; }
+  }
+
+  async function exportZipAndPrompt() {
+    const fd = folders.find((x) => x.id === currentFolderId);
+    if (!fd) return;
+    if (!currentFiles.length) {
+      showToast('Додайте хоча б одне фото або документ у папку');
+      return;
+    }
+    const btn = $('btnExportZip');
+    btn.disabled = true;
+    btn.textContent = '⏳ Пакування ZIP...';
+    try {
+      const d = new Date();
+      const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const dirName = `${ymd}_${safeSlug(fd.name)}`;
+      const zipName = `${dirName}.zip`;
+      const promptText = buildPromptText(fd, currentFiles);
+
+      const enc = new TextEncoder();
+      const entries = [];
+      const hashLines = [];
+      const metaFiles = [];
+
+      for (let i = 0; i < currentFiles.length; i++) {
+        const f = currentFiles[i];
+        const fn = orderedFileName(f, i);
+        const ab = await f.blob.arrayBuffer();
+        entries.push({ name: `${dirName}/${fn}`, data: new Uint8Array(ab) });
+        hashLines.push(`${f.sha256}  ${fn}`);
+        metaFiles.push({
+          order: i + 1,
+          file: fn,
+          original_name: f.name,
+          mime: f.mime,
+          size_bytes: f.size,
+          sha256: f.sha256,
+          note: f.note || '',
+          captured_at: new Date(f.createdAt).toISOString()
+        });
+      }
+
+      entries.push({ name: `${dirName}/hashes_sha256.txt`, data: enc.encode(hashLines.join('\n') + '\n') });
+      entries.push({ name: `${dirName}/_ZAVDANNYA.txt`, data: enc.encode(promptText + '\n') });
+      entries.push({
+        name: `${dirName}/_ZAVDANNYA.json`,
+        data: enc.encode(JSON.stringify({
+          folder_name: fd.name,
+          case_code: fd.caseNote || '',
+          task_tags: fd.taskTags || [],
+          task_text: fd.taskText || '',
+          exported_at: new Date().toISOString(),
+          files_count: metaFiles.length,
+          files: metaFiles
+        }, null, 2))
+      });
+
+      const zipBlob = buildZip(entries);
+      const copied = await copyText(promptText);
+
+      // Try native iPhone Share Sheet with file
+      const zipFile = new File([zipBlob], zipName, { type: 'application/zip' });
+      let shared = false;
+      if (navigator.canShare && navigator.canShare({ files: [zipFile] })) {
+        try {
+          await navigator.share({
+            files: [zipFile],
+            title: fd.name,
+            text: copied ? 'Завдання скопійовано в буфер обміну — вставте в чат!' : promptText
+          });
+          shared = true;
+        } catch (err) {
+          if (err && err.name === 'AbortError') shared = true; // User closed sheet
+        }
+      }
+
+      if (!shared) {
+        const url = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        a.href = url; a.download = zipName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }
+
+      openModal(`
+        <h3>✅ Пакет готовий!</h3>
+        <div style="font-size:13.5px; margin-bottom:8px;">
+          📦 Архів: <strong>${escapeHtml(zipName)}</strong> (${fmtBytes(zipBlob.size)}, ${currentFiles.length} файлів без стискання + <code>SHA-256</code>)<br/>
+          ${copied ? '📋 <strong>Текст завдання вже скопійовано в буфер обміну!</strong>' : '📋 Натисніть кнопку нижче, щоб скопіювати текст завдання.'}
+        </div>
+        <div class="prompt-pre">${escapeHtml(promptText)}</div>
+        <div style="font-size:12px; color:var(--muted); margin-top:8px;">
+          Тепер прикріпіть <strong>${escapeHtml(zipName)}</strong> у чат і натисніть <strong>«Вставити»</strong>.
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="mCopyAgain">📋 Копіювати текст</button>
+          <button class="btn btn-primary" id="mClose">Готово</button>
+        </div>
+      `);
+      $('mCopyAgain').addEventListener('click', async () => {
+        await copyText(promptText);
+        showToast('✓ Текст завдання скопійовано');
+      });
+      $('mClose').addEventListener('click', closeModal);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '📦 ZIP + завдання для чату';
+    }
+  }
+
+  function showHelpModal() {
+    openModal(`
+      <h3>📲 Як встановити «Скан-Кейс» на iPhone</h3>
+      <ol style="padding-left:18px; margin:6px 0;">
+        <li class="step-li">Відкрийте додаток у браузері <strong>Safari</strong> (через GitHub Pages, локальний Wi-Fi ПК або збережений HTML-файл).</li>
+        <li class="step-li">Натисніть кнопку <strong>«Поділитися»</strong> (квадрат зі стрілкою вгору внизу екрана).</li>
+        <li class="step-li">Оберіть <strong>«На екран «Домой»»</strong> → <strong>«Додати»</strong>.</li>
+        <li class="step-li">Запускайте з іконки на екрані: фото зберігаються <strong>локально на iPhone</strong> в оригінальній якості з хешем <code>SHA-256</code>.</li>
+        <li class="step-li">Коли потрібно проаналізувати папку — натисніть <strong>«📦 ZIP + завдання для чату»</strong>: архів відкриється в меню «Поділитися», а структурований текст завдання скопіюється в буфер обміну.</li>
+      </ol>
+      <div class="warn-banner" style="margin:10px 0 0;">
+        <span>💡</span>
+        <span><strong>Порада щодо Siri / диктовки:</strong> у полі «Опис завдання» натисніть іконку мікрофона на клавіатурі iPhone, щоб надиктувати завдання голосом українською.</span>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="mClose">Зрозуміло</button>
+      </div>
+    `);
+    $('mClose').addEventListener('click', closeModal);
+  }
+
+  function showHashesModal() {
+    if (!currentFiles.length) { showToast('У папці ще немає файлів'); return; }
+    const txt = currentFiles.map((f, i) => `${orderedFileName(f, i)}\n  SHA-256: ${f.sha256}`).join('\n\n');
+    openModal(`
+      <h3>🔐 Контрольні хеші SHA-256 (${currentFiles.length})</h3>
+      <div class="prompt-pre">${escapeHtml(txt)}</div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="mCopyH">📋 Копіювати</button>
+        <button class="btn btn-primary" id="mClose">Закрити</button>
+      </div>
+    `);
+    $('mCopyH').addEventListener('click', async () => { await copyText(txt); showToast('✓ Хеші скопійовано'); });
+    $('mClose').addEventListener('click', closeModal);
+  }
+
+  // ---------------- Wire Events ----------------
+  function bindEvents() {
+    $('btnBack').addEventListener('click', renderHome);
+    $('btnHelp').addEventListener('click', showHelpModal);
+    $('btnTheme').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(cur);
+    });
+    $('btnNewFolderTop').addEventListener('click', () => openFolderModal());
+    $('btnNewFolderBar').addEventListener('click', () => openFolderModal());
+
+    $('btnCamera').addEventListener('click', () => $('inputCamera').click());
+    $('btnGallery').addEventListener('click', () => $('inputGallery').click());
+    $('inputCamera').addEventListener('change', async (e) => {
+      await handleFilesSelected(e.target.files);
+      e.target.value = '';
+    });
+    $('inputGallery').addEventListener('change', async (e) => {
+      await handleFilesSelected(e.target.files);
+      e.target.value = '';
+    });
+
+    const scheduleSave = () => {
+      $('saveState').textContent = 'Збереження...';
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        const fd = folders.find((x) => x.id === currentFolderId);
+        if (!fd) return;
+        fd.taskText = $('taskText').value;
+        fd.caseNote = $('caseNote').value;
+        fd.updatedAt = Date.now();
+        await idbPut('folders', fd);
+        $('saveState').textContent = '✓ Збережено ' + fmtDate(fd.updatedAt).slice(11);
+      }, 280);
+    };
+    $('taskText').addEventListener('input', scheduleSave);
+    $('caseNote').addEventListener('input', scheduleSave);
+
+    $('btnShowHashes').addEventListener('click', showHashesModal);
+    $('btnCopyOnly').addEventListener('click', async () => {
+      const fd = folders.find((x) => x.id === currentFolderId);
+      if (!fd) return;
+      const txt = buildPromptText(fd, currentFiles);
+      await copyText(txt);
+      showToast('✓ Текст завдання скопійовано в буфер');
+    });
+    $('btnExportZip').addEventListener('click', exportZipAndPrompt);
+
+    $('btnRenameFolder').addEventListener('click', () => {
+      const fd = folders.find((x) => x.id === currentFolderId);
+      if (fd) openFolderModal(fd);
+    });
+    $('btnClearFiles').addEventListener('click', async () => {
+      if (!currentFiles.length) return;
+      if (!confirm(`Очистити всі ${currentFiles.length} файл(ів) у цій папці? (Сама папка й текст завдання залишаться)`)) return;
+      for (const f of currentFiles) await idbDel('files', f.id);
+      await renderFiles();
+      showToast('Файли очищено');
+    });
+    $('btnDeleteFolder').addEventListener('click', async () => {
+      const fd = folders.find((x) => x.id === currentFolderId);
+      if (!fd) return;
+      if (!confirm(`Видалити папку «${fd.name}» разом з усіма файлами (${currentFiles.length})?`)) return;
+      for (const f of currentFiles) await idbDel('files', f.id);
+      await idbDel('folders', fd.id);
+      await renderHome();
+      showToast('Папку видалено');
+    });
+  }
+
+  // ---------------- Init ----------------
+  async function init() {
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem('scan_case_theme'); } catch (_) {}
+    if (!savedTheme) {
+      savedTheme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+    applyTheme(savedTheme);
+
+    db = await openDB();
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
+
+    const existing = await idbGetAll('folders');
+    if (!existing.length) {
+      const now = Date.now();
+      for (let i = 0; i < DEFAULT_FOLDERS.length; i++) {
+        const df = DEFAULT_FOLDERS[i];
+        await idbPut('folders', {
+          id: uid(), name: df.name, icon: df.icon, note: df.note,
+          taskTags: [], taskText: '', caseNote: '',
+          createdAt: now - i * 1000, updatedAt: now - i * 1000
+        });
+      }
+    }
+
+    bindEvents();
+    await renderHome();
+
+    // Register Service Worker if served over HTTPS / localhost
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  }
+
+  init().catch((err) => {
+    console.error(err);
+    document.body.innerHTML = `<div style="padding:24px;font-family:sans-serif;"><h2>Помилка ініціалізації сховища</h2><p>${escapeHtml(err && err.message ? err.message : err)}</p><p>Перевірте, що не використовується режим інкогніто з вимкненим IndexedDB.</p></div>`;
+  });
+})();
+</script>
+</body>
+</html>
