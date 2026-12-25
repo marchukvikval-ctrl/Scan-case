@@ -1,4 +1,4 @@
-const CACHE_NAME = 'scan-case-v1';
+const CACHE_NAME = 'scan-case-v2';
 const ASSETS = [
   './',
   './index.html',

@@ -297,6 +297,48 @@
     }
     .emoji-opt.active { border-color: var(--primary-2); background: var(--chip-bg); }
     .progress { font-size: 12.5px; color: var(--primary-2); font-weight: 600; margin-top: 6px; }
+    .med-hero {
+      background: linear-gradient(135deg, #0F766E 0%, #115E59 100%);
+      color: #fff; border: none; border-radius: 16px;
+      padding: 13px 14px; width: 100%; text-align: left;
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.28);
+      cursor: pointer; margin-bottom: 10px; font-family: inherit;
+    }
+    .med-hero:active { transform: scale(0.985); }
+    .med-hero .mh-ico {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: rgba(255,255,255,0.18);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; flex-shrink: 0;
+    }
+    .med-hero .mh-t { font-size: 15.5px; font-weight: 800; line-height: 1.25; }
+    .med-hero .mh-s { font-size: 11.8px; opacity: 0.9; margin-top: 2px; line-height: 1.3; }
+    .batch-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+    }
+    .f-badge.med { background: rgba(15, 118, 110, 0.14); color: #0F766E; }
+    [data-theme="dark"] .f-badge.med { background: rgba(45, 212, 191, 0.16); color: #5EEAD4; }
+    .med-card { border-left: 4px solid #0F766E; }
+    .med-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .med-grid .full { grid-column: 1 / -1; }
+    .chk-row {
+      display: flex; align-items: flex-start; gap: 9px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 11px; padding: 9px 10px; margin-top: 8px; cursor: pointer;
+      font-size: 13px; font-weight: 600;
+    }
+    .chk-row input[type="checkbox"] { width: 19px; height: 19px; margin-top: 1px; accent-color: #0F766E; flex-shrink: 0; }
+    .tip-box {
+      font-size: 11.8px; color: var(--muted); background: var(--surface-2);
+      border: 1px dashed var(--border); border-radius: 10px; padding: 8px 10px; margin-top: 8px;
+    }
+    input[type="number"], input[type="date"] {
+      width: 100%; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text);
+      border-radius: 12px; padding: 11px 12px;
+      font-size: 16px; font-family: inherit;
+    }
   </style>
 </head>
 <body>
@@ -325,6 +367,21 @@
         <div class="stat-card"><div id="stSize" class="stat-val">0 МБ</div><div class="stat-lbl">У пам’яті</div></div>
       </div>
 
+      <button id="btnNewMedCase" class="med-hero">
+        <div class="mh-ico">🏥</div>
+        <div>
+          <div class="mh-t">Меддокументи / Інвалідність / ЛКК</div>
+          <div class="mh-s">Підстави подачі, групи I/II/III, висновки ЛКК 080-4/о, рукописний OCR Pro — лише знеособлено (Пацієнт_01)</div>
+        </div>
+      </button>
+
+      <div class="batch-row">
+        <button id="btnImportDir" class="btn btn-ghost btn-sm">📁 Імпорт папки</button>
+        <button id="btnExportAllMed" class="btn btn-navy btn-sm">📦 Усі медпапки (1 ZIP)</button>
+      </div>
+      <input id="inputImportDir" type="file" webkitdirectory directory multiple class="hidden" />
+      <div id="homeProgress" class="progress hidden" style="margin-bottom:8px;"></div>
+
       <div class="section-head">
         <h2>Ваші папки / кейси</h2>
         <button id="btnNewFolderTop" class="btn btn-primary btn-sm">＋ Нова папка</button>
@@ -349,6 +406,99 @@
       <input id="inputGallery" type="file" accept="image/*,application/pdf,.docx,.xlsx,.xls,.csv,.txt" multiple class="hidden" />
       <div id="uploadProgress" class="progress hidden"></div>
 
+      <!-- Medical / Disability / LKK Audit Card -->
+      <div id="medAuditCard" class="card med-card hidden">
+        <h3>
+          <span>🏥 Параметри мед-аудиту та ЛКК</span>
+          <span style="font-size:11px; color:#0F766E; font-weight:700;">ПКМУ № 1338 / 080-4/о</span>
+        </h3>
+        <div class="warn-banner" style="margin-bottom:8px; font-size:11.6px;">
+          <span>🔒</span>
+          <span>Лікарська таємниця: без ПІБ, РНОКПП і № справ. Аудит <strong>не є</strong> судово-медичною експертизою.</span>
+        </div>
+        <div class="med-grid">
+          <div class="full">
+            <label class="field-lbl" for="medAuditMode" style="margin-top:2px;">Напрям перевірки:</label>
+            <select id="medAuditMode">
+              <option value="both">Інвалідність (подання + група) + ЛКК догляд</option>
+              <option value="disability">Лише інвалідність (підстави подачі + група)</option>
+              <option value="lkk">Лише висновок ЛКК (постійний догляд 080-4/о)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-lbl" for="medSystem" style="margin-top:2px;">Система:</label>
+            <select id="medSystem">
+              <option value="EKOPFO">ЕКОПФО (з 01.01.2025)</option>
+              <option value="MSEK">МСЕК (до 01.01.2025)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-lbl" for="medGroup" style="margin-top:2px;">Група інвалідності:</label>
+            <select id="medGroup">
+              <option value="">Не вказано / без групи</option>
+              <option value="I (А)">I група (підгрупа А)</option>
+              <option value="I (Б)">I група (підгрупа Б)</option>
+              <option value="II">II група</option>
+              <option value="III">III група</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-lbl" for="medFirstTime" style="margin-top:2px;">Тип огляду:</label>
+            <select id="medFirstTime">
+              <option value="true">Вперше (первинний)</option>
+              <option value="false">Повторний огляд</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-lbl" for="medTerm" style="margin-top:2px;">Строк групи:</label>
+            <select id="medTerm">
+              <option value="">Не вказано</option>
+              <option value="1 рік">1 рік</option>
+              <option value="2 роки">2 роки</option>
+              <option value="5 років">5 років</option>
+              <option value="безстроково">Безстроково</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-lbl" for="medSickDays" style="margin-top:2px;">Днів МВТН (лікарняні):</label>
+            <input id="medSickDays" type="number" min="0" max="365" placeholder="поріг 120 / 150" />
+          </div>
+          <div>
+            <label class="field-lbl" for="medDocDate" style="margin-top:2px;">Дата висновку / ЛКК:</label>
+            <input id="medDocDate" type="date" />
+          </div>
+          <div>
+            <label class="field-lbl" for="medLkkForm" style="margin-top:2px;">Форма ЛКК (догляд):</label>
+            <select id="medLkkForm">
+              <option value="">Не вказано / немає</option>
+              <option value="080-4/о">080-4/о (чинна з 27.12.2025)</option>
+              <option value="080-2/о">080-2/о (стара, до 27.12.2025)</option>
+              <option value="Наказ № 667 (псих.)">Наказ МОЗ № 667 (псих.)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-lbl" for="medLkkTerm" style="margin-top:2px;">Строк ЛКК:</label>
+            <select id="medLkkTerm">
+              <option value="">Не вказано</option>
+              <option value="6 міс.">6 міс.</option>
+              <option value="12 міс.">12 міс.</option>
+              <option value="безстроково">Безстроково</option>
+            </select>
+          </div>
+        </div>
+        <label class="chk-row">
+          <input id="medHandwriting" type="checkbox" checked />
+          <span>✍️ Є рукописний текст (OCR Pro: видалення лінійок, синя паста, кропи рядків)</span>
+        </label>
+        <label class="chk-row">
+          <input id="medAct8" type="checkbox" />
+          <span>✅ У пакеті є Акт догляду (Додаток 8, ПКМУ № 560) / компенсація</span>
+        </label>
+        <div class="tip-box">
+          📷 <strong>Порада для рукопису на iPhone:</strong> знімайте зверху під кутом 90°, без тіні від руки; на рядок діагнозу МКХ-10 та підписи/печатки робіть окремий ближчий кадр.
+        </div>
+      </div>
+
       <div class="card">
         <h3>
           <span>Файли в папці (<span id="fCount">0</span>)</span>
@@ -368,7 +518,7 @@
         <label class="field-lbl" for="taskText">Опис завдання (що дослідити, узагальнити, перевірити):</label>
         <textarea id="taskText" placeholder="Наприклад: Розпізнай текст усіх сторінок, звір арифметику (кількість × ціна, ПДВ), витягни реквізити й склади довідку з ризиками..."></textarea>
         <label class="field-lbl" for="caseNote">Умовний код / примітка (без ПІБ та № проваджень):</label>
-        <input id="caseNote" type="text" placeholder="Наприклад: ТОВ_А / Дог_01 / СЛІД-001" />
+        <input id="caseNote" type="text" placeholder="Наприклад: Пацієнт_01 / ТОВ_А / СЛІД-001" />
         <div style="font-size:11.5px; color:var(--ok); margin-top:6px;" id="saveState">✓ Зберігається автоматично</div>
       </div>
 
@@ -427,6 +577,29 @@
     'Порівняти документи між собою',
     'Витягти реквізити й дати'
   ];
+  const MED_TASK_TEMPLATES = [
+    'Чи були підстави подавати особу?',
+    'Достатність групи / строку',
+    'Безпідставна група',
+    'Висновок ЛКК (постійний догляд 080-4/о)',
+    'Розшифрувати рукопис (OCR Pro)',
+    'Ознаки порушень: лікар / пацієнт / ЕКОПФО',
+    'Звірити МКХ-10 / хронологію / метадані',
+    'Аналіз кожної папки + Word-довідка'
+  ];
+  const defaultMedicalObj = () => ({
+    audit_mode: 'both',
+    system: 'EKOPFO',
+    group: '',
+    is_first_time: true,
+    term: '',
+    sick_leave_days: 0,
+    doc_date: '',
+    doc_type_lkk: '',
+    lkk_term: '',
+    handwriting: true,
+    caregiver_act: false
+  });
   const EMOJIS = ['📁', '📄', '📐', '🧾', '🔍', '🏦', '🏗', '🌲', '🏥', '🚗', '📦', '⚖️'];
 
   // ---------------- State ----------------
@@ -718,6 +891,10 @@
       const cnt = countMap[fd.id] || 0;
       const sz = fmtBytes(sizeMap[fd.id] || 0);
       const hasTask = Boolean((fd.taskText || '').trim() || (fd.taskTags || []).length);
+      const med = fd.isMedical ? (fd.medical || defaultMedicalObj()) : null;
+      const medBadge = med
+        ? `<span class="f-badge med">🏥 ${med.audit_mode === 'lkk' ? 'ЛКК ' + (med.doc_type_lkk || '080-4/о') : (med.group ? 'Гр. ' + med.group : 'МЕД')}${med.handwriting ? ' · ✍️' : ''}</span>`
+        : '';
       return `
         <div class="folder-card" data-fid="${escapeHtml(fd.id)}">
           <div class="f-ico">${escapeHtml(fd.icon || '📁')}</div>
@@ -728,9 +905,12 @@
               <span>💾 ${sz}</span>
               <span>🕒 ${fmtDate(fd.updatedAt)}</span>
             </div>
-            ${hasTask
-              ? '<span class="f-badge">✓ Завдання задано</span>'
-              : '<span class="f-badge pending">Завдання не вказано</span>'}
+            <div style="display:flex; flex-wrap:wrap; gap:5px;">
+              ${medBadge}
+              ${hasTask
+                ? '<span class="f-badge">✓ Завдання задано</span>'
+                : '<span class="f-badge pending">Завдання не вказано</span>'}
+            </div>
           </div>
           <div class="f-arrow">›</div>
         </div>
@@ -740,6 +920,45 @@
     list.querySelectorAll('.folder-card').forEach((el) => {
       el.addEventListener('click', () => openFolder(el.dataset.fid));
     });
+  }
+
+  // ---------------- Medical Card Helpers ----------------
+  function populateMedCard(fd) {
+    const card = $('medAuditCard');
+    if (!fd.isMedical) {
+      card.classList.add('hidden');
+      return;
+    }
+    card.classList.remove('hidden');
+    const m = Object.assign(defaultMedicalObj(), fd.medical || {});
+    fd.medical = m;
+    $('medAuditMode').value = m.audit_mode || 'both';
+    $('medSystem').value = m.system || 'EKOPFO';
+    $('medGroup').value = m.group || '';
+    $('medFirstTime').value = m.is_first_time === false ? 'false' : 'true';
+    $('medTerm').value = m.term || '';
+    $('medSickDays').value = m.sick_leave_days ? String(m.sick_leave_days) : '';
+    $('medDocDate').value = m.doc_date || '';
+    $('medLkkForm').value = m.doc_type_lkk || '';
+    $('medLkkTerm').value = m.lkk_term || '';
+    $('medHandwriting').checked = m.handwriting !== false;
+    $('medAct8').checked = Boolean(m.caregiver_act);
+  }
+
+  function readMedCard() {
+    return {
+      audit_mode: $('medAuditMode').value,
+      system: $('medSystem').value,
+      group: $('medGroup').value,
+      is_first_time: $('medFirstTime').value !== 'false',
+      term: $('medTerm').value,
+      sick_leave_days: Math.max(0, parseInt($('medSickDays').value || '0', 10) || 0),
+      doc_date: $('medDocDate').value || '',
+      doc_type_lkk: $('medLkkForm').value || '',
+      lkk_term: $('medLkkTerm').value || '',
+      handwriting: $('medHandwriting').checked,
+      caregiver_act: $('medAct8').checked
+    };
   }
 
   // ---------------- Render Folder ----------------
@@ -760,18 +979,20 @@
     $('stickyFolder').classList.remove('hidden');
     $('btnBack').classList.remove('hidden');
     $('hdrTitle').textContent = `${fd.icon || '📁'} ${fd.name}`;
-    $('hdrSub').textContent = fd.note ? fd.note : 'Папка кейсу';
+    $('hdrSub').textContent = fd.note ? fd.note : (fd.isMedical ? 'Меддокументи / ЕКОПФО / ЛКК 080-4/о' : 'Папка кейсу');
 
     $('taskText').value = fd.taskText || '';
     $('caseNote').value = fd.caseNote || '';
+    populateMedCard(fd);
     renderTaskChips(fd);
     await renderFiles();
     window.scrollTo({ top: 0 });
   }
 
   function renderTaskChips(fd) {
+    const templates = fd.isMedical ? MED_TASK_TEMPLATES : TASK_TEMPLATES;
     const active = new Set(fd.taskTags || []);
-    $('taskChips').innerHTML = TASK_TEMPLATES.map((t) =>
+    $('taskChips').innerHTML = templates.map((t) =>
       `<button type="button" class="chip ${active.has(t) ? 'active' : ''}" data-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`
     ).join('');
     $('taskChips').querySelectorAll('.chip').forEach((btn) => {
@@ -1021,12 +1242,23 @@
     lines.push(`Папка / кейс: ${fd.name}`);
     if (fd.caseNote) lines.push(`Умовний код: ${fd.caseNote}`);
     lines.push(`Дата підготовки: ${fmtDate(Date.now())}`);
+    if (fd.isMedical) {
+      const m = Object.assign(defaultMedicalObj(), fd.medical || {});
+      lines.push(`Режим мед-аудиту: ${m.audit_mode === 'lkk' ? 'Лише ЛКК (постійний догляд)' : (m.audit_mode === 'disability' ? 'Інвалідність (подання + група)' : 'Комплексний (подання + група + ЛКК догляд)')}`);
+      lines.push(`Система: ${m.system} | Група: ${m.group || 'не вказано'} (${m.is_first_time ? 'вперше' : 'повторно'}) | Строк: ${m.term || 'не вказано'}`);
+      if (m.sick_leave_days) lines.push(`Тимчасова непрацездатність (МВТН): ${m.sick_leave_days} календарних днів`);
+      if (m.doc_type_lkk || m.lkk_term) lines.push(`ЛКК: форма ${m.doc_type_lkk || 'не вказано'} | строк ${m.lkk_term || 'не вказано'} | Акт (Додаток 8): ${m.caregiver_act ? 'є' : 'відсутній'}`);
+      if (m.doc_date) lines.push(`Дата документа / ЛКК: ${m.doc_date}`);
+      lines.push(`Рукописний текст (OCR Pro + кропи): ${m.handwriting ? 'ТАК' : 'НІ'}`);
+    }
     if (fd.taskTags && fd.taskTags.length) {
       lines.push(`Тип завдання: ${fd.taskTags.join('; ')}`);
     }
     lines.push('');
     lines.push('ЗАВДАННЯ:');
-    lines.push((fd.taskText || '').trim() || 'Проаналізуй додані матеріали, розпізнай текст (OCR), виконай арифметичну звірку та сформуй структурований підсумок.');
+    lines.push((fd.taskText || '').trim() || (fd.isMedical
+      ? 'Проведи документальний аудит (НЕ судово-медичну експертизу): 1) чи були достатні підстави подавати особу на інвалідність (ПКМУ № 1338); 2) обґрунтованість групи та строку; 3) висновок ЛКК щодо постійного догляду (080-4/о з 27.12.2025, Наказ № 407/1811, Додаток 8 ПКМУ № 560); 4) попередні ознаки порушень за суб’єктами (лікарі / пацієнт / експертна команда).'
+      : 'Проаналізуй додані матеріали, розпізнай текст (OCR), виконай арифметичну звірку та сформуй структурований підсумок.'));
     lines.push('');
     lines.push(`ПЕРЕЛІК ФАЙЛІВ (${files.length} шт., оригінали у ZIP):`);
     files.forEach((f, idx) => {
@@ -1055,6 +1287,68 @@
     } catch (_) { return false; }
   }
 
+  async function appendFolderToZip(entries, enc, dirName, fd, files) {
+    const promptText = buildPromptText(fd, files);
+    const hashLines = [];
+    const metaFiles = [];
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      const fn = orderedFileName(f, i);
+      const ab = await f.blob.arrayBuffer();
+      entries.push({ name: `${dirName}/${fn}`, data: new Uint8Array(ab) });
+      hashLines.push(`${f.sha256}  ${fn}`);
+      metaFiles.push({
+        order: i + 1,
+        file: fn,
+        original_name: f.name,
+        mime: f.mime,
+        size_bytes: f.size,
+        sha256: f.sha256,
+        note: f.note || '',
+        captured_at: new Date(f.createdAt).toISOString()
+      });
+    }
+    const payload = {
+      folder_name: fd.name,
+      case_code: fd.caseNote || fd.name,
+      is_medical: Boolean(fd.isMedical),
+      task_tags: fd.taskTags || [],
+      task_text: fd.taskText || '',
+      exported_at: new Date().toISOString(),
+      files_count: metaFiles.length,
+      files: metaFiles
+    };
+    if (fd.isMedical) {
+      payload.medical = Object.assign(defaultMedicalObj(), fd.medical || {});
+    }
+    entries.push({ name: `${dirName}/hashes_sha256.txt`, data: enc.encode(hashLines.join('\n') + '\n') });
+    entries.push({ name: `${dirName}/_ZAVDANNYA.txt`, data: enc.encode(promptText + '\n') });
+    entries.push({ name: `${dirName}/_ZAVDANNYA.json`, data: enc.encode(JSON.stringify(payload, null, 2)) });
+    return promptText;
+  }
+
+  async function shareOrDownloadZip(zipBlob, zipName, title, text) {
+    const zipFile = new File([zipBlob], zipName, { type: 'application/zip' });
+    let shared = false;
+    if (navigator.canShare && navigator.canShare({ files: [zipFile] })) {
+      try {
+        await navigator.share({ files: [zipFile], title, text });
+        shared = true;
+      } catch (err) {
+        if (err && err.name === 'AbortError') shared = true;
+      }
+    }
+    if (!shared) {
+      const url = URL.createObjectURL(zipBlob);
+      const a = document.createElement('a');
+      a.href = url; a.download = zipName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+  }
+
   async function exportZipAndPrompt() {
     const fd = folders.find((x) => x.id === currentFolderId);
     if (!fd) return;
@@ -1070,74 +1364,17 @@
       const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       const dirName = `${ymd}_${safeSlug(fd.name)}`;
       const zipName = `${dirName}.zip`;
-      const promptText = buildPromptText(fd, currentFiles);
 
       const enc = new TextEncoder();
       const entries = [];
-      const hashLines = [];
-      const metaFiles = [];
-
-      for (let i = 0; i < currentFiles.length; i++) {
-        const f = currentFiles[i];
-        const fn = orderedFileName(f, i);
-        const ab = await f.blob.arrayBuffer();
-        entries.push({ name: `${dirName}/${fn}`, data: new Uint8Array(ab) });
-        hashLines.push(`${f.sha256}  ${fn}`);
-        metaFiles.push({
-          order: i + 1,
-          file: fn,
-          original_name: f.name,
-          mime: f.mime,
-          size_bytes: f.size,
-          sha256: f.sha256,
-          note: f.note || '',
-          captured_at: new Date(f.createdAt).toISOString()
-        });
-      }
-
-      entries.push({ name: `${dirName}/hashes_sha256.txt`, data: enc.encode(hashLines.join('\n') + '\n') });
-      entries.push({ name: `${dirName}/_ZAVDANNYA.txt`, data: enc.encode(promptText + '\n') });
-      entries.push({
-        name: `${dirName}/_ZAVDANNYA.json`,
-        data: enc.encode(JSON.stringify({
-          folder_name: fd.name,
-          case_code: fd.caseNote || '',
-          task_tags: fd.taskTags || [],
-          task_text: fd.taskText || '',
-          exported_at: new Date().toISOString(),
-          files_count: metaFiles.length,
-          files: metaFiles
-        }, null, 2))
-      });
+      const promptText = await appendFolderToZip(entries, enc, dirName, fd, currentFiles);
 
       const zipBlob = buildZip(entries);
       const copied = await copyText(promptText);
-
-      // Try native iPhone Share Sheet with file
-      const zipFile = new File([zipBlob], zipName, { type: 'application/zip' });
-      let shared = false;
-      if (navigator.canShare && navigator.canShare({ files: [zipFile] })) {
-        try {
-          await navigator.share({
-            files: [zipFile],
-            title: fd.name,
-            text: copied ? 'Завдання скопійовано в буфер обміну — вставте в чат!' : promptText
-          });
-          shared = true;
-        } catch (err) {
-          if (err && err.name === 'AbortError') shared = true; // User closed sheet
-        }
-      }
-
-      if (!shared) {
-        const url = URL.createObjectURL(zipBlob);
-        const a = document.createElement('a');
-        a.href = url; a.download = zipName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-      }
+      await shareOrDownloadZip(
+        zipBlob, zipName, fd.name,
+        copied ? 'Завдання скопійовано в буфер обміну — вставте в чат!' : promptText
+      );
 
       openModal(`
         <h3>✅ Пакет готовий!</h3>
@@ -1165,19 +1402,167 @@
     }
   }
 
+  async function createMedicalCase() {
+    const all = await idbGetAll('folders');
+    let maxIdx = 0;
+    for (const f of all) {
+      const m = String(f.name || '').match(/Пацієнт_(\d+)/i);
+      if (m) maxIdx = Math.max(maxIdx, parseInt(m[1], 10));
+    }
+    const nextCode = 'Пацієнт_' + String(maxIdx + 1).padStart(2, '0');
+    const nf = {
+      id: uid(),
+      name: nextCode,
+      note: 'Меддокументи / Інвалідність / ЛКК 080-4/о',
+      icon: '🏥',
+      isMedical: true,
+      medical: defaultMedicalObj(),
+      taskTags: ['Чи були підстави подавати особу?', 'Висновок ЛКК (постійний догляд 080-4/о)', 'Ознаки порушень: лікар / пацієнт / ЕКОПФО'],
+      taskText: '',
+      caseNote: nextCode,
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    };
+    await idbPut('folders', nf);
+    folders.unshift(nf);
+    await openFolder(nf.id);
+    showToast(`🏥 Створено знеособлену медпапку «${nextCode}»`);
+  }
+
+  async function importDirectoryBatch(fileList) {
+    if (!fileList || !fileList.length) return;
+    const prog = $('homeProgress');
+    prog.classList.remove('hidden');
+    const groups = new Map();
+    for (const f of fileList) {
+      const nm = f.name || '';
+      if (!nm || nm.startsWith('.') || nm === 'Thumbs.db') continue;
+      const rel = f.webkitRelativePath || nm;
+      const parts = rel.split('/').filter(Boolean);
+      const grpName = parts.length >= 2 ? parts[parts.length - 2] : (parts[0] || 'Пацієнт_01');
+      if (!groups.has(grpName)) groups.set(grpName, []);
+      groups.get(grpName).push(f);
+    }
+    let createdFolders = 0;
+    let addedFiles = 0;
+    const entries = Array.from(groups.entries());
+    for (let gIdx = 0; gIdx < entries.length; gIdx++) {
+      const [grpName, flist] = entries[gIdx];
+      prog.textContent = `Імпорт папки ${gIdx + 1} з ${entries.length}: ${grpName} (${flist.length} файлів)...`;
+      const nf = {
+        id: uid(),
+        name: grpName.slice(0, 60),
+        note: 'Імпортовано пакетом (перевірте знеособлення!)',
+        icon: '🏥',
+        isMedical: true,
+        medical: defaultMedicalObj(),
+        taskTags: ['Чи були підстави подавати особу?', 'Достатність групи / строку', 'Висновок ЛКК (постійний догляд 080-4/о)', 'Аналіз кожної папки + Word-довідка'],
+        taskText: '',
+        caseNote: safeSlug(grpName),
+        createdAt: Date.now() + gIdx,
+        updatedAt: Date.now() + gIdx
+      };
+      await idbPut('folders', nf);
+      createdFolders++;
+      for (let i = 0; i < flist.length; i++) {
+        const file = flist[i];
+        const ab = await file.arrayBuffer();
+        const sha = await computeSha256(ab);
+        await idbPut('files', {
+          id: uid(),
+          folderId: nf.id,
+          name: file.name,
+          mime: file.type || 'application/octet-stream',
+          size: file.size || ab.byteLength,
+          sha256: sha,
+          note: '',
+          createdAt: Date.now() + i,
+          blob: new Blob([ab], { type: file.type || 'application/octet-stream' })
+        });
+        addedFiles++;
+      }
+    }
+    prog.classList.add('hidden');
+    await renderHome();
+    showToast(`✓ Імпортовано папок: ${createdFolders}, файлів: ${addedFiles}. Перевірте знеособлення!`);
+  }
+
+  async function exportAllMedicalZip() {
+    const allFolders = await idbGetAll('folders');
+    const medFolders = allFolders.filter((f) => f.isMedical);
+    if (!medFolders.length) {
+      showToast('Немає медпапок. Натисніть «Меддокументи / Інвалідність / ЛКК».');
+      return;
+    }
+    const prog = $('homeProgress');
+    prog.classList.remove('hidden');
+    prog.textContent = `Пакування ${medFolders.length} медпапок в один ZIP...`;
+    try {
+      const enc = new TextEncoder();
+      const entries = [];
+      const summaryLines = [
+        `ПАКЕТНИЙ МЕД-АУДИТ (${medFolders.length} папок)`,
+        `Дата: ${fmtDate(Date.now())}`,
+        'ЗАВДАННЯ: По КОЖНІЙ підпапці сформуй окрему довідку Word + зведений Excel (6 аркушів):',
+        '1) чи були достатні підстави подавати особу (ПКМУ № 1338 / № 94 / № 1359);',
+        '2) обґрунтованість групи I/II/III та строку;',
+        '3) перевірка висновків ЛКК щодо постійного догляду (080-4/о з 27.12.2025, Наказ № 407/1811, № 667, Додаток 8 ПКМУ № 560);',
+        '4) попередні ознаки порушень за суб’єктами: лікарі / пацієнт / експертна команда.',
+        ''
+      ];
+      let totalFiles = 0;
+      for (let i = 0; i < medFolders.length; i++) {
+        const fd = medFolders[i];
+        const files = await idbGetFilesByFolder(fd.id);
+        if (!files.length) continue;
+        const subDir = safeSlug(fd.name);
+        await appendFolderToZip(entries, enc, subDir, fd, files);
+        summaryLines.push(`- ${subDir}/ (${files.length} файлів, ${fd.medical && fd.medical.audit_mode ? fd.medical.audit_mode : 'both'})`);
+        totalFiles += files.length;
+      }
+      if (!totalFiles) {
+        prog.classList.add('hidden');
+        showToast('У медпапках ще немає жодного файлу');
+        return;
+      }
+      const d = new Date();
+      const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const zipName = `MED_PAKET_${ymd}.zip`;
+      const promptText = summaryLines.join('\n');
+      const zipBlob = buildZip(entries);
+      const copied = await copyText(promptText);
+      await shareOrDownloadZip(zipBlob, zipName, 'Пакет мед-аудиту', copied ? 'Пакетне завдання скопійовано — вставте в чат!' : promptText);
+      openModal(`
+        <h3>✅ Пакетний ZIP готовий!</h3>
+        <div style="font-size:13.5px; margin-bottom:8px;">
+          📦 Архів: <strong>${escapeHtml(zipName)}</strong> (${fmtBytes(zipBlob.size)}, папок із файлами: ${medFolders.length}, усього файлів: ${totalFiles})<br/>
+          ${copied ? '📋 <strong>Пакетне завдання скопійовано в буфер обміну!</strong>' : ''}
+        </div>
+        <div class="prompt-pre">${escapeHtml(promptText)}</div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="mCopyPkg">📋 Копіювати</button>
+          <button class="btn btn-primary" id="mClose">Готово</button>
+        </div>
+      `);
+      $('mCopyPkg').addEventListener('click', async () => { await copyText(promptText); showToast('✓ Скопійовано'); });
+      $('mClose').addEventListener('click', closeModal);
+    } finally {
+      prog.classList.add('hidden');
+    }
+  }
+
   function showHelpModal() {
     openModal(`
       <h3>📲 Як встановити «Скан-Кейс» на iPhone</h3>
       <ol style="padding-left:18px; margin:6px 0;">
-        <li class="step-li">Відкрийте додаток у браузері <strong>Safari</strong> (через GitHub Pages, локальний Wi-Fi ПК або збережений HTML-файл).</li>
-        <li class="step-li">Натисніть кнопку <strong>«Поділитися»</strong> (квадрат зі стрілкою вгору внизу екрана).</li>
-        <li class="step-li">Оберіть <strong>«На екран «Домой»»</strong> → <strong>«Додати»</strong>.</li>
-        <li class="step-li">Запускайте з іконки на екрані: фото зберігаються <strong>локально на iPhone</strong> в оригінальній якості з хешем <code>SHA-256</code>.</li>
-        <li class="step-li">Коли потрібно проаналізувати папку — натисніть <strong>«📦 ZIP + завдання для чату»</strong>: архів відкриється в меню «Поділитися», а структурований текст завдання скопіюється в буфер обміну.</li>
+        <li class="step-li">Відкрийте додаток у браузері <strong>Safari</strong> і натисніть <strong>«Поділитися» → «На екран «Домой»»</strong>.</li>
+        <li class="step-li">Для медичних справ натискайте велику зелену кнопку <strong>«🏥 Меддокументи / Інвалідність / ЛКК»</strong> (автоматично створює <code>Пацієнт_01</code>, <code>Пацієнт_02</code>…).</li>
+        <li class="step-li">Оберіть напрям (подання + група, або лише ЛКК <code>080-4/о</code>), вкажіть дні МВТН (поріг 120/150) і дату документа (межа 27.12.2025).</li>
+        <li class="step-li">Щоб відправити <strong>багато папок одразу</strong> — натисніть <strong>«📦 Усі медпапки (1 ZIP)»</strong>: у чаті кожна папка отримає окрему довідку Word + зведений Excel.</li>
       </ol>
       <div class="warn-banner" style="margin:10px 0 0;">
         <span>💡</span>
-        <span><strong>Порада щодо Siri / диктовки:</strong> у полі «Опис завдання» натисніть іконку мікрофона на клавіатурі iPhone, щоб надиктувати завдання голосом українською.</span>
+        <span><strong>Рукопис:</strong> залишайте увімкненим перемикач «✍️ Є рукописний текст» — на сервері спрацює очищення лінійок, виділення синьої пасти та кропи рядків для ручної звірки.</span>
       </div>
       <div class="modal-actions">
         <button class="btn btn-primary" id="mClose">Зрозуміло</button>
@@ -1211,6 +1596,13 @@
     });
     $('btnNewFolderTop').addEventListener('click', () => openFolderModal());
     $('btnNewFolderBar').addEventListener('click', () => openFolderModal());
+    $('btnNewMedCase').addEventListener('click', createMedicalCase);
+    $('btnImportDir').addEventListener('click', () => $('inputImportDir').click());
+    $('inputImportDir').addEventListener('change', async (e) => {
+      await importDirectoryBatch(e.target.files);
+      e.target.value = '';
+    });
+    $('btnExportAllMed').addEventListener('click', exportAllMedicalZip);
 
     $('btnCamera').addEventListener('click', () => $('inputCamera').click());
     $('btnGallery').addEventListener('click', () => $('inputGallery').click());
@@ -1231,6 +1623,7 @@
         if (!fd) return;
         fd.taskText = $('taskText').value;
         fd.caseNote = $('caseNote').value;
+        if (fd.isMedical) fd.medical = readMedCard();
         fd.updatedAt = Date.now();
         await idbPut('folders', fd);
         $('saveState').textContent = '✓ Збережено ' + fmtDate(fd.updatedAt).slice(11);
@@ -1238,6 +1631,10 @@
     };
     $('taskText').addEventListener('input', scheduleSave);
     $('caseNote').addEventListener('input', scheduleSave);
+    ['medAuditMode', 'medSystem', 'medGroup', 'medFirstTime', 'medTerm', 'medSickDays', 'medDocDate', 'medLkkForm', 'medLkkTerm', 'medHandwriting', 'medAct8'].forEach((id) => {
+      $(id).addEventListener('change', scheduleSave);
+      $(id).addEventListener('input', scheduleSave);
+    });
 
     $('btnShowHashes').addEventListener('click', showHashesModal);
     $('btnCopyOnly').addEventListener('click', async () => {
